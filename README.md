@@ -19,7 +19,7 @@ Funciona inteiro no navegador e pode ser **instalado como aplicativo** (PWA) em 
 
 ## Como usar
 
-**Online / instalável:** abra o endereço publicado pelo GitHub Pages e clique em **Instalar app**.
+**Online / instalável:** abra https://eguilherme88-wq.github.io/sgi-procedimentos-formularios/ e clique em **Instalar app**. O botão some depois que o app é instalado.
 
 - **Windows / Linux:** Chrome ou Edge → ícone de instalar na barra de endereço.
 - **Android:** Chrome → menu ⋮ → *Instalar app*.
@@ -43,6 +43,11 @@ No primeiro acesso o sistema pede para criar o usuário **Administrador**.
 - **Dados locais:** cada navegador/dispositivo guarda a sua própria base (procedimentos, formulários, funcionários e senhas). Use *Backup e dados → Exportar/Importar* para levar os dados a outro dispositivo, e faça backups com frequência.
 - **Segurança:** as senhas são gravadas com SHA-256 + salt, e a matriz controla o que cada nível vê e faz na tela. Como não há servidor, quem tiver acesso ao dispositivo e conhecimento técnico consegue ler os dados locais. Para uma base única compartilhada e controle de acesso rigoroso, é preciso uma versão com servidor e banco de dados.
 
-## Licenças de terceiros
+## Direitos autorais
+
+© 2026 **Partner Sistemas Modulares**. Todos os direitos reservados.
+Uso, cópia, modificação ou distribuição somente com autorização por escrito. Veja [LICENSE](LICENSE).
+
+### Componentes de terceiros
 
 - [Paged.js](https://pagedjs.org) v0.4.3, licença MIT, incorporado ao `index.html` para paginar a impressão.

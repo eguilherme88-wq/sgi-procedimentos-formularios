@@ -1,0 +1,24 @@
+Copyright (c) 2026 Partner Sistemas Modulares. Todos os direitos reservados.
+
+Este software e sua documentação são de propriedade exclusiva da
+Partner Sistemas Modulares. É proibido copiar, modificar, distribuir,
+sublicenciar, vender ou usar este software, no todo ou em parte, sem
+autorização prévia e por escrito da Partner Sistemas Modulares.
+
+O fato de o código estar visível neste repositório não concede nenhuma
+licença de uso.
+
+---------------------------------------------------------------------
+Componente de terceiros incluído no index.html:
+
+Paged.js v0.4.3 – https://pagedjs.org
+Licença MIT – Copyright (c) Coko Foundation / Paged.js contributors.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions: The above copyright
+notice and this permission notice shall be included in all copies or
+substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND.

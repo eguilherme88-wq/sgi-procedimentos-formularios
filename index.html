@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SGI – Procedimentos e Formulários</title>
 <meta name="theme-color" content="#1f5f3a">
+<meta name="author" content="Partner Sistemas Modulares">
+<meta name="copyright" content="© 2026 Partner Sistemas Modulares. Todos os direitos reservados.">
+<!-- © 2026 Partner Sistemas Modulares. Todos os direitos reservados. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -147,6 +150,8 @@ table.lst{width:100%;border-collapse:collapse}
 .modal fieldset{border:1px solid var(--bd);border-radius:8px;margin-top:14px;padding:4px 14px 14px}
 .modal legend{font-weight:600;font-size:13px;padding:0 6px}
 .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.copy{text-align:center;font-size:11px;color:var(--mut);margin-top:18px;line-height:1.5}
+.rodape{text-align:center;font-size:12px;color:var(--mut);padding:18px 16px 24px}
 #toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:420px}
 #toast.show{opacity:1}
 .logoprev{max-height:60px;max-width:220px;border:1px dashed var(--bd);padding:4px;display:block;margin:6px 0;background:#fff}
@@ -231,6 +236,7 @@ table.lst{width:100%;border-collapse:collapse}
     <button class="btn" type="submit">Entrar</button>
     <div class="erro" id="lErr"></div>
     <p class="muted" style="text-align:center;margin-top:16px">Esqueceu a senha? Peça ao administrador do sistema.</p>
+    <div class="copy">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</div>
   </form>
 </div>
 
@@ -246,6 +252,7 @@ table.lst{width:100%;border-collapse:collapse}
     <label>Confirmar senha</label><input id="sPass2" type="password" minlength="6" required autocomplete="new-password">
     <button class="btn" type="submit">Criar administrador e entrar</button>
     <div class="erro" id="sErr"></div>
+    <div class="copy">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</div>
   </form>
 </div>
 
@@ -416,6 +423,7 @@ table.lst{width:100%;border-collapse:collapse}
     <div class="histbar" id="histbar"><button class="btn sm sec" onclick="addHist()">+ Linha no histórico de revisões</button></div>
   </div></div>
 </section>
+<footer class="rodape">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</footer>
 </main>
 </div>
 
@@ -552,10 +560,18 @@ function telaCheia(){const d=document,el=d.documentElement;
   if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}}
 document.addEventListener('fullscreenchange',()=>btFull.textContent=document.fullscreenElement?'🗗':'⛶');
 let promptInst=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;});
-window.addEventListener('appinstalled',()=>{promptInst=null;checaInstalado();toast('Aplicativo instalado!');});
-function instalado(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+/* O botão "Instalar app" some quando o app já está instalado:
+   - aberto pela janela do app (modo standalone, inclusive iPhone/iPad);
+   - instalado neste navegador (evento appinstalled / getInstalledRelatedApps);
+   Se o navegador voltar a oferecer a instalação (app removido), o botão reaparece. */
+let jaInstalado=false;try{jaInstalado=localStorage.getItem('sgi_app_instalado')==='1';}catch(e){}
+const marcaInstalado=v=>{jaInstalado=v;try{v?localStorage.setItem('sgi_app_instalado','1'):localStorage.removeItem('sgi_app_instalado');}catch(e){}checaInstalado();};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;marcaInstalado(false);});
+window.addEventListener('appinstalled',()=>{promptInst=null;marcaInstalado(true);toast('Aplicativo instalado!');});
+function instalado(){return jaInstalado||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
 function checaInstalado(){btInst.classList.toggle('hidden',instalado());}
+matchMedia('(display-mode: standalone)').addEventListener&&matchMedia('(display-mode: standalone)').addEventListener('change',checaInstalado);
+if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(l=>{if(l&&l.length)marcaInstalado(true);}).catch(()=>{});
 async function instalar(){
   if(promptInst){promptInst.prompt();const r=await promptInst.userChoice;promptInst=null;if(r.outcome==='accepted')toast('Instalando...');return;}
   const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

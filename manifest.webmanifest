@@ -1,18 +1,43 @@
 {
   "name": "SGI – Procedimentos e Formulários",
   "short_name": "SGI Docs",
-  "description": "Cadastro de procedimentos e formulários do Sistema de Gestão",
+  "description": "Cadastro de procedimentos e formulários do Sistema de Gestão · © 2026 Partner Sistemas Modulares",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "orientation": "any",
   "background_color": "#1f5f3a",
   "theme_color": "#1f5f3a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://eguilherme88-wq.github.io/sgi-procedimentos-formularios/manifest.webmanifest"
+    }
   ]
 }
