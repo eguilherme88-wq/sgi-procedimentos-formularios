@@ -445,12 +445,28 @@ function matrizPadrao(){
   return m;
 }
 const DEF={cfg:{empresa:'',logo:'',rodape:'Cópia impressa não controlada. Consulte sempre a versão vigente no GED.',hist:true,seedPTE:false},docs:[],forms:[],funcs:[],matriz:null};
-let DB=load(),U=null,atual=null,modo='proc',sujo=false,ro=false,viewAtual='painel';
-function load(){let o={};try{const s=localStorage.getItem(KEY);if(s)o=JSON.parse(s);}catch(e){}
+let DB=normaliza({}),U=null,atual=null,modo='proc',sujo=false,ro=false,viewAtual='painel';
+function normaliza(o){o=o||{};
   const d={cfg:Object.assign({},DEF.cfg,o.cfg),docs:o.docs||[],forms:o.forms||[],funcs:o.funcs||[],matriz:o.matriz||matrizPadrao()};
-  const mp=matrizPadrao();['master','usuario'].forEach(n=>PERMS.forEach(([mod,,acs])=>{d.matriz[n][mod]=d.matriz[n][mod]||{};acs.forEach(([a])=>{if(d.matriz[n][mod][a]===undefined)d.matriz[n][mod][a]=mp[n][mod][a];});}));
+  const mp=matrizPadrao();['master','usuario'].forEach(n=>{d.matriz[n]=d.matriz[n]||{};PERMS.forEach(([mod,,acs])=>{d.matriz[n][mod]=d.matriz[n][mod]||{};acs.forEach(([a])=>{if(d.matriz[n][mod][a]===undefined)d.matriz[n][mod][a]=mp[n][mod][a];});});});
   return d;}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true;}catch(e){toast('Não foi possível salvar: espaço do navegador cheio (imagens muito grandes?). Exporte um backup.');return false;}}
+/* Armazenamento: IndexedDB (espaço grande, separado por sistema). Se indisponível, usa localStorage. */
+const IDB={db:null,
+  open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej('sem idb');const r=indexedDB.open('sgi_procedimentos_formularios',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej('bloqueado');});},
+  get(k){return new Promise((res,rej)=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});},
+  set(k,v){return new Promise((res,rej)=>{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error);});}};
+async function carregar(){
+  let o=null,doLS=null;
+  try{const s=localStorage.getItem(KEY);if(s)doLS=JSON.parse(s);}catch(e){}
+  try{await IDB.open();o=await IDB.get('db');}catch(e){IDB.db=null;}
+  if(!o&&doLS){o=doLS;}
+  DB=normaliza(o);
+  if(IDB.db&&doLS){try{await IDB.set('db',JSON.parse(JSON.stringify(DB)));localStorage.removeItem(KEY);}catch(e){}}
+}
+const ERRO_ESPACO='Não foi possível salvar: espaço de armazenamento do navegador cheio. Exporte um backup.';
+function persist(){
+  if(IDB.db){IDB.set('db',JSON.parse(JSON.stringify(DB))).catch(()=>toast(ERRO_ESPACO));return true;}
+  try{localStorage.setItem(KEY,JSON.stringify(DB));return true;}catch(e){toast(ERRO_ESPACO);return false;}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const hoje=()=>new Date().toLocaleDateString('pt-BR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -824,7 +840,7 @@ function baixar(nome,conteudo,tipo){const a=document.createElement('a');a.href=U
 function backup(){baixar('backup_SGI_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(DB,null,1),'application/json');}
 function restaurar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.docs))throw 0;
   if(!confirm(`Substituir TODOS os dados atuais pelo backup?\n${o.docs.length} procedimentos, ${(o.forms||[]).length} formulários, ${(o.funcs||[]).length} funcionários.`))return;
-  localStorage.setItem(KEY,JSON.stringify(o));DB=load();persist();
+  DB=normaliza(o);persist();
   const u=DB.funcs.find(x=>x.id===U.id);if(temAcesso(u)){U=u;montaMenu();ir('painel');toast('Backup restaurado.');}else{toast('Backup restaurado. Entre novamente.');sair();}
   }catch(x){toast('Arquivo de backup inválido.');}};r.readAsText(f);e.target.value='';}
 function apagarTudo(){if(!isAdmin())return;if(prompt('Isso apaga TODOS os procedimentos e formulários (funcionários e usuários são mantidos). Digite APAGAR para confirmar.')!=='APAGAR')return;
@@ -1197,7 +1213,7 @@ function seedPTE(manual){
   if(manual)toast('Formulário PTE-APR adicionado.');
 }
 
-boot();
+carregar().then(boot);
 </script>
 </body>
 </html>
