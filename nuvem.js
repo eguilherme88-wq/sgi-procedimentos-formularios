@@ -31,7 +31,9 @@ if (window.NUVEM) (() => {
     const b = `https://www.gstatic.com/firebasejs/${FBV}/`;
     const [A, AU, FS] = await Promise.all([import(b + 'firebase-app.js'), import(b + 'firebase-auth.js'), import(b + 'firebase-firestore.js')]);
     const app = A.getApps().find(a => a.name === 'sgi') || A.initializeApp(CFG, 'sgi');
-    try { fs = FS.initializeFirestore(app, { localCache: FS.persistentLocalCache({ tabManager: FS.persistentMultipleTabManager() }) }); }
+    // cache em memória: o cache persistente com várias abas usa o localStorage do github.io (dividido com os outros apps),
+    // que pode ficar cheio e travar em "Conectando ao banco de dados…" (QuotaExceededError)
+    try { fs = FS.initializeFirestore(app, {}); }
     catch (e) { fs = FS.getFirestore(app); }
     F = { ...A, ...AU, ...FS, app };
     auth = AU.getAuth(app);
