@@ -1,0 +1,65 @@
+rules_version = '2';
+// Regras do banco do SGI – Procedimentos e Formulários (um projeto Firebase por empresa).
+// Projeto da Essencis: partner-sgi-essencis.
+// - uids/{uid}: liga a conta de login ao funcionário, com nível (admin, master, usuario) e situação.
+// - logins/{login}: e-mail interno usado para entrar com o login (leitura só de um item, sem listar).
+// - sgi/init, sgi/publico (logo da tela de login), sgi/cfg, sgi/matriz.
+// - docs, forms, funcs: procedimentos, formulários e funcionários.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uref() { return /databases/$(database)/documents/uids/$(request.auth.uid); }
+    function active() { return signedIn() && exists(uref()) && get(uref()).data.ativo == true; }
+    function nivel() { return get(uref()).data.nivel; }
+    function isAdmin() { return active() && nivel() == 'admin'; }
+    function isMaster() { return active() && nivel() == 'master'; }
+    function permMatriz(mod, ac) {
+      return get(/databases/$(database)/documents/sgi/matriz).data.get(nivel(), {}).get(mod, {}).get(ac, false) == true;
+    }
+    // quem pode criar/alterar login e senha (Master e Usuário só para o nível Usuário)
+    function gereAcesso() { return isAdmin() || (active() && permMatriz('func', 'acesso')); }
+    function iniciado() { return exists(/databases/$(database)/documents/sgi/init); }
+    function primeiroAcesso() { return signedIn() && !iniciado() && existsAfter(/databases/$(database)/documents/sgi/init); }
+
+    match /sgi/init {
+      allow get: if true;
+      allow create: if signedIn() && !iniciado()
+        && getAfter(uref()).data.nivel == 'admin' && getAfter(uref()).data.ativo == true;
+    }
+    match /sgi/publico {
+      allow get: if true;
+      allow write: if active();
+    }
+    match /sgi/cfg {
+      allow read, write: if active();
+    }
+    match /sgi/matriz {
+      allow read: if active();
+      allow write: if isAdmin()
+        || (isMaster() && resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usuario']));
+    }
+
+    match /uids/{u} {
+      allow get: if (signedIn() && request.auth.uid == u) || active();
+      allow list: if active();
+      allow create: if (primeiroAcesso() && request.auth.uid == u
+                        && request.resource.data.nivel == 'admin' && request.resource.data.ativo == true)
+        || isAdmin()
+        || (gereAcesso() && request.resource.data.nivel == 'usuario');
+      allow update: if isAdmin()
+        || (gereAcesso() && resource.data.nivel == 'usuario' && request.resource.data.nivel == 'usuario');
+      allow delete: if isAdmin() || (gereAcesso() && resource.data.nivel == 'usuario');
+    }
+
+    match /logins/{lg} {
+      allow get: if true;
+      allow list: if active();
+      allow create, update: if primeiroAcesso() || gereAcesso();
+      allow delete: if gereAcesso();
+    }
+
+    match /docs/{id} { allow read, write: if active(); }
+    match /forms/{id} { allow read, write: if active(); }
+    match /funcs/{id} { allow read, write: if active(); }
+  }
+}

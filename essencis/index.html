@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SGI – Essencis</title>
+<meta name="theme-color" content="#1f5f3a">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- SGI – Procedimentos e Formulários da Catarinense Engenharia Ambiental (Essencis).
+     Usa o banco de dados do projeto Firebase partner-sgi-essencis. Esta página só carrega o
+     sistema principal (../index.html); o sistema reconhece a empresa pelo endereço /essencis/.
+     © 2026 Partner Sistemas Modulares. Todos os direitos reservados. -->
+</head>
+<body style="margin:0;background:#e9edf1;color:#374151;font:15px Segoe UI,Roboto,Arial,sans-serif">
+<p id="carregando" style="padding:32px;text-align:center">Carregando o SGI…</p>
+<script>
+(async()=>{
+  const msg=t=>{const e=document.getElementById('carregando');if(e)e.textContent=t;};
+  try{
+    const r=await fetch('../index.html',{cache:'no-store'});const html=await r.text();
+    if(!r.ok||!html.includes('EMPRESAS'))throw new Error('copia');
+    document.open();document.write(html.replace(/<head>/i,'<head><base href="../">'));document.close();
+  }catch(e){
+    let tentou=false;try{tentou=!!sessionStorage.getItem('sgi_loader_retry');sessionStorage.setItem('sgi_loader_retry','1');}catch(x){}
+    if(!tentou){
+      msg('Atualizando o sistema…');
+      try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration('../');if(reg)await reg.update().catch(()=>{});}catch(x){}
+      try{for(const k of await caches.keys())if(k.startsWith('sgi-docs-'))await caches.delete(k);}catch(x){}
+      setTimeout(()=>location.reload(),1500);return;
+    }
+    try{sessionStorage.removeItem('sgi_loader_retry');}catch(x){}
+    msg('Não foi possível carregar o sistema. Verifique a internet e tente de novo.');return;
+  }
+  try{sessionStorage.removeItem('sgi_loader_retry');}catch(x){}
+})();
+</script>
+</body>
+</html>

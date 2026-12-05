@@ -36,12 +36,33 @@ No primeiro acesso o sistema pede para criar o usuário **Administrador**.
 | `index.html` | O sistema completo (HTML + CSS + JS; inclui o Paged.js para a impressão) |
 | `manifest.webmanifest` | Dados do aplicativo instalável |
 | `sw.js` | Service worker: instalação e uso offline |
+| `nuvem.js` | Modo nuvem (Firebase) das empresas |
+| `essencis/` | Endereço da Essencis |
+| `firestore.rules` | Regras de segurança do banco |
 | `icon-*.png`, `apple-touch-icon.png` | Ícones |
 
 ## Importante
 
 - **Dados locais:** cada navegador/dispositivo guarda a sua própria base (procedimentos, formulários, funcionários e senhas). Use *Backup e dados → Exportar/Importar* para levar os dados a outro dispositivo, e faça backups com frequência.
 - **Segurança:** as senhas são gravadas com SHA-256 + salt, e a matriz controla o que cada nível vê e faz na tela. Como não há servidor, quem tiver acesso ao dispositivo e conhecimento técnico consegue ler os dados locais. Para uma base única compartilhada e controle de acesso rigoroso, é preciso uma versão com servidor e banco de dados.
+
+## Empresas (dados na nuvem — Firebase)
+
+| Endereço | Empresa | Dados |
+|---|---|---|
+| `/sgi-procedimentos-formularios/` | — (versão de **testes**) | só no navegador (modo local) |
+| `/sgi-procedimentos-formularios/essencis/` | Catarinense Engenharia Ambiental (Essencis) | Firebase `partner-sgi-essencis` (conta essencisjoinville@gmail.com) |
+
+Pelo endereço da empresa, todos os computadores e celulares usam **a mesma base** (Firestore, em São Paulo) e as alterações aparecem para todos em tempo real.
+
+- **Primeiro acesso:** cria o usuário Administrador (só funciona enquanto o banco está vazio).
+- **Login:** o mesmo usuário e senha cadastrados em *Funcionários*; as senhas ficam no Firebase Authentication.
+- **Esqueceu a senha:** o administrador (ou quem tiver a permissão “Gerenciar login/senha”) define uma nova senha no cadastro do funcionário.
+- **Levar dados da versão de testes:** na versão de testes, *Backup e dados → Exportar*; na versão da empresa, *Importar*. Funcionários vindos do backup entram sem acesso — defina login e senha de cada um.
+- **Regras de segurança:** `firestore.rules` (publicadas no console do Firebase).
+- Arquivos: `nuvem.js` (modo nuvem) e a pasta `essencis/` (página que carrega o sistema principal e manifesto do app instalável próprio).
+
+Para uma nova empresa: criar o projeto (Firestore + Authentication por e-mail/senha + domínio `eguilherme88-wq.github.io` autorizado), publicar `firestore.rules`, adicionar a entrada em `EMPRESAS` (início do script do `index.html`) e copiar a pasta `essencis/` com o novo nome.
 
 ## Direitos autorais
 
