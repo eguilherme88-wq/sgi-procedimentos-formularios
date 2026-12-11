@@ -43,12 +43,14 @@ input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);bo
 .login .btn{width:100%;padding:11px;margin-top:20px;font-size:15px}
 .login .lg{max-height:60px;max-width:200px;display:block;margin:0 auto 14px}
 .login .ic{width:64px;height:64px;display:block;margin:0 auto 12px;border-radius:14px}
+.login .marca{display:block;width:100%;max-width:260px;margin:0 auto 18px;background:#fff;border-radius:10px;padding:8px 12px}
 .erro{color:#dc2626;font-size:13px;margin-top:10px;min-height:1em}
 
 /* ======== LAYOUT ======== */
 .top{position:fixed;top:0;left:0;right:0;height:56px;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:40;padding-left:max(14px,env(safe-area-inset-left))}
 .top h1{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;display:flex;align-items:center;gap:8px}
 .top h1 img{height:28px;border-radius:6px}
+.top h1 .marca{height:42px;width:auto;background:#fff;border-radius:8px;padding:4px 10px;flex:none}
 .tb{background:rgba(255,255,255,.12);border:none;color:#fff;height:36px;min-width:36px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap}
 .tb:hover{background:rgba(255,255,255,.22)}
 .tb .t{font-size:13px}
@@ -243,7 +245,7 @@ table.lst{width:100%;border-collapse:collapse}
 <!-- ====== PRIMEIRO ACESSO ====== -->
 <div id="tSetup" class="tela hidden">
   <form class="login" onsubmit="fazSetup(event)">
-    <img class="ic" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACKUlEQVR4XuWbMU7EMBBFN4h7wBGo4RJUUAIdB4CWghYOQAeUUHEJkOiQuABwEZBXmshxPN7Yni9m7NchdqP8N99OVkqG1UJ2TvZ/F35UBd+Pb8OSE0l+yFpojpSMLe5LrYR3pLJEBbQUnuAyzQS0GD4lYSKg5fCchFFAD+FjEtYCegofSmCvAr3QvYChx/r7dN+AbYm1/vXwKnGYCe8/n6vjq3Px44aobsDT9V3fAhxoCaobQCAlmBCAbIIZASgJpgQgJJgTIC3BpABJCSI3Qhx7N0fs/0r4uHwu+VoSWAOkwzsQx4QJQEwLcUzoEkCcsDSwBlgB2gCJNYtuEawBEuFRG58PTIDU5KSOwwFdAuiTlwDWACtAGyC1DxCIRsEaIB0etSHCBCCmhTgmdAkgTlgaWAOs0L0A6BLI3Qj/Y8nAGpAbHrXLbwLWADfNXAmpBuyeHmzKUgRMgEOi0hT88OJsFvDl9r4otA9UQA2p4ARJqRGhUoALH5s4R40I2CZoBXUCcqfvk9MaQp2AHGrWvkoBOdOn8KGE3BaYbIAfOjdwiAkBXNVrwzvUCwirTn9LhDchwA/KNaEGVQ1wj9vFQobTTk0/V5IqASkodCp8CWoflS0Jmjv99R6w9O2qFnHZVf4YcuTs9iWTJ9QKIFIiaoIT43uDvT02T0t/vAr0tBf4WSeXwR4khBln9wEtS4hli94ItSiByxQV4GhJQirLolfMHdauEksH+AdPw8W2cBtQYQAAAABJRU5ErkJggg==" alt="">
+    <img class="marca" src="logo-partner.png" alt="Partner Sistemas Modulares">
     <h2>Primeiro acesso</h2>
     <div class="muted">Crie o usuário <b>Administrador</b> do sistema. Ele terá acesso total e poderá cadastrar os demais funcionários.</div>
     <label>Nome completo</label><input id="sNome" required>
@@ -259,7 +261,7 @@ table.lst{width:100%;border-collapse:collapse}
 <!-- ====== APLICAÇÃO ====== -->
 <div id="app" class="hidden">
 <header class="top">
-  <h1><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACKUlEQVR4XuWbMU7EMBBFN4h7wBGo4RJUUAIdB4CWghYOQAeUUHEJkOiQuABwEZBXmshxPN7Yni9m7NchdqP8N99OVkqG1UJ2TvZ/F35UBd+Pb8OSE0l+yFpojpSMLe5LrYR3pLJEBbQUnuAyzQS0GD4lYSKg5fCchFFAD+FjEtYCegofSmCvAr3QvYChx/r7dN+AbYm1/vXwKnGYCe8/n6vjq3Px44aobsDT9V3fAhxoCaobQCAlmBCAbIIZASgJpgQgJJgTIC3BpABJCSI3Qhx7N0fs/0r4uHwu+VoSWAOkwzsQx4QJQEwLcUzoEkCcsDSwBlgB2gCJNYtuEawBEuFRG58PTIDU5KSOwwFdAuiTlwDWACtAGyC1DxCIRsEaIB0etSHCBCCmhTgmdAkgTlgaWAOs0L0A6BLI3Qj/Y8nAGpAbHrXLbwLWADfNXAmpBuyeHmzKUgRMgEOi0hT88OJsFvDl9r4otA9UQA2p4ARJqRGhUoALH5s4R40I2CZoBXUCcqfvk9MaQp2AHGrWvkoBOdOn8KGE3BaYbIAfOjdwiAkBXNVrwzvUCwirTn9LhDchwA/KNaEGVQ1wj9vFQobTTk0/V5IqASkodCp8CWoflS0Jmjv99R6w9O2qFnHZVf4YcuTs9iWTJ9QKIFIiaoIT43uDvT02T0t/vAr0tBf4WSeXwR4khBln9wEtS4hli94ItSiByxQV4GhJQirLolfMHdauEksH+AdPw8W2cBtQYQAAAABJRU5ErkJggg==" alt=""><span class="tt">SGI – Procedimentos e Formulários</span></h1>
+  <h1><img class="marca" src="logo-partner.png" alt="Partner Sistemas Modulares"><span class="tt">SGI – Procedimentos e Formulários</span></h1>
   <button class="tb" id="btInst" onclick="instalar()" title="Instalar o aplicativo neste dispositivo">⬇️<span class="t">Instalar app</span></button>
   <button class="tb" id="btFull" onclick="telaCheia()" title="Tela cheia">⛶</button>
   <button class="tb" id="btTema" onclick="trocaTema()" title="Tema claro / escuro">🌙</button>
@@ -533,7 +535,7 @@ function boot(){
   const u=DB.funcs.find(f=>f.id===sessionStorage.getItem(SK));
   if(temAcesso(u))entrar(u);else telaLogin();
 }
-function telaLogin(){lgLogo.innerHTML=DB.cfg.logo?`<img class="lg" src="${DB.cfg.logo}" alt="">`:`<img class="ic" src="${document.querySelector('link[rel=icon]').href}" alt="">`;mostra('tLogin');setTimeout(()=>lUser.focus(),50);}
+function telaLogin(){lgLogo.innerHTML='<img class="marca" src="logo-partner.png" alt="Partner Sistemas Modulares">'+(DB.cfg.logo?`<img class="lg" src="${DB.cfg.logo}" alt="">`:'');mostra('tLogin');setTimeout(()=>lUser.focus(),50);}
 async function fazLogin(e){e.preventDefault();lErr.textContent='';
   const lg=lUser.value.trim().toLowerCase();const u=DB.funcs.find(f=>f.acesso&&f.acesso.login===lg);
   if(!u||!(await hashPw(lPass.value,u.acesso.salt)===u.acesso.hash)){lErr.textContent='Usuário ou senha inválidos.';lPass.value='';return;}

@@ -1,6 +1,6 @@
 /* Service worker – permite instalar o app e usar offline */
-const CACHE = 'sgi-docs-v5';
-const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './nuvem.js', './essencis/', './essencis/manifest.webmanifest'];
+const CACHE = 'sgi-docs-v6';
+const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo-partner.png', './nuvem.js', './essencis/', './essencis/manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
