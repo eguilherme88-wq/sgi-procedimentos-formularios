@@ -341,7 +341,7 @@ table.lst{width:100%;border-collapse:collapse}
   <div class="ptitle">⚙️ Configurações gerais</div>
   <div class="card">
     <div class="grid2">
-      <div><label>Logo padrão (cabeçalho dos documentos e tela de login)</label><div id="cLogoPrev"></div><input type="file" accept="image/*" id="cLogo"></div>
+      <div><label>Logo padrão (cabeçalho dos documentos)</label><div id="cLogoPrev"></div><input type="file" accept="image/*" id="cLogo"></div>
       <div><label>Nome da empresa (usado quando não houver logo)</label><input id="cEmp"></div>
       <div style="grid-column:1/-1"><label>Texto do rodapé na impressão</label><input id="cRod"></div>
     </div>
@@ -535,7 +535,7 @@ function boot(){
   const u=DB.funcs.find(f=>f.id===sessionStorage.getItem(SK));
   if(temAcesso(u))entrar(u);else telaLogin();
 }
-function telaLogin(){lgLogo.innerHTML='<img class="marca" src="logo-partner.png" alt="Partner Sistemas Modulares">'+(DB.cfg.logo?`<img class="lg" src="${DB.cfg.logo}" alt="">`:'');mostra('tLogin');setTimeout(()=>lUser.focus(),50);}
+function telaLogin(){lgLogo.innerHTML='<img class="marca" src="logo-partner.png" alt="Partner Sistemas Modulares">';mostra('tLogin');setTimeout(()=>lUser.focus(),50);}
 async function fazLogin(e){e.preventDefault();lErr.textContent='';
   const lg=lUser.value.trim().toLowerCase();const u=DB.funcs.find(f=>f.acesso&&f.acesso.login===lg);
   if(!u||!(await hashPw(lPass.value,u.acesso.salt)===u.acesso.hash)){lErr.textContent='Usuário ou senha inválidos.';lPass.value='';return;}
