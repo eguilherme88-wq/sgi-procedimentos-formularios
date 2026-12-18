@@ -14,7 +14,8 @@ Funciona inteiro no navegador e pode ser **instalado como aplicativo** (PWA) em 
   - **Administrador**: acesso total; altera a matriz de Master e Usuário.
   - **Master**: altera somente a matriz de Usuário.
   - **Usuário**: o que a matriz liberar.
-- **Impressão / PDF** em A4 com cabeçalho repetido e “Folha X de Y”, funcionando offline.
+- **Impressão / PDF** em A4 com cabeçalho repetido e “Folha X de Y”, funcionando offline; tabelas nunca são divididas entre páginas (só as maiores que uma página inteira) e o histórico de revisões fica sempre na parte de baixo da última folha.
+- **Infográfico**: botão nas ações de cada procedimento para anexar, ver, baixar ou trocar uma imagem-resumo (reduzida automaticamente para caber no banco).
 - **Interface**: menu lateral retrátil, tema claro/escuro, tela cheia, botão de instalar, backup e restauração em JSON.
 
 ## Como usar
