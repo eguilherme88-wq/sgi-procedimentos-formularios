@@ -95,6 +95,9 @@ table.lst{width:100%;border-collapse:collapse}
 .s-Em{background:#fef3c7;color:#92400e}.s-Aguardando{background:#dbeafe;color:#1e40af}.s-Vigente{background:#dcfce7;color:#166534}.s-Obsoleto{background:#fee2e2;color:#991b1b}
 .n-admin{background:#ede9fe;color:#5b21b6}.n-master{background:#dbeafe;color:#1e40af}.n-usuario{background:#e5e7eb;color:#374151}.n-sem{background:transparent;color:var(--mut)}
 .acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts .temInfo{border-color:var(--pri2);color:var(--pri2);font-weight:600}
+.modal:has(.infoBox){max-width:980px}
+.infoImg{display:block;max-width:100%;max-height:70vh;margin:0 auto 6px;border:1px solid var(--bd);border-radius:6px;cursor:zoom-in;background:#fff}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
 .kpi{background:var(--card);border-radius:8px;padding:16px;box-shadow:var(--shadow);border-left:4px solid var(--pri2);cursor:pointer}
 .kpi .v{font-size:28px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase}
@@ -730,6 +733,7 @@ function lista(){
    <td>${stBadge(d.status)}</td>
    <td class="acts"><button class="btn sm" onclick="abrir('${d.id}')">${pode('proc','editar')&&d.status==='Em elaboração'?'✏️ Editar':'👁 Abrir'}</button>
    ${B('imprimir',`<button class="btn sm sec" onclick="imprimir(DB.docs.find(x=>x.id==='${d.id}'))">🖨️ PDF</button>`)}
+   ${d.infografico||podeInfo()?`<button class="btn sm sec${d.infografico?' temInfo':''}" onclick="infoModal('${d.id}')" title="${d.infografico?'Ver o infográfico':'Adicionar infográfico'}">🖼️ Infográfico</button>`:''}
    ${d.status==='Vigente'||d.status==='Obsoleto'?B('revisar',`<button class="btn sm sec" onclick="novaRev('${d.id}')">Nova revisão</button>`):''}
    ${B('revisar',`<button class="btn sm sec" onclick="duplicar('${d.id}')">Duplicar</button>`)}
    ${B('excluir',`<button class="btn sm sec" onclick="excluir('${d.id}')">🗑</button>`)}</td></tr>`}).join('')||`<tr><td colspan="8" class="muted" style="padding:20px">Nenhum procedimento encontrado.</td></tr>`);
@@ -890,6 +894,39 @@ function apagarTudo(){if(!isAdmin())return;if(prompt('Isso apaga TODOS os proced
 function novo(){abrirDoc({id:uid(),numero:'',rev:'000',data:hoje(),titulo:'',docrel:'',aplicacao:'',registros:'',sugestor:'',epi:'N.A.',aprovacao:'',aprovadorId:'',objetivo:'',corpo:'',status:'Em elaboração',hist:[{rev:'000',data:hoje(),desc:'Emissão inicial'}],novo:true});}
 function abrir(id){abrirDoc(clone(DB.docs.find(x=>x.id===id)));}
 function duplicar(id){const d=clone(DB.docs.find(x=>x.id===id));Object.assign(d,{id:uid(),numero:d.numero+' (cópia)',rev:'000',data:hoje(),status:'Em elaboração',dataAprov:'',aprovadoPor:'',devolucao:null,hist:[{rev:'000',data:hoje(),desc:'Emissão inicial'}],novo:true});abrirDoc(d);toast('Cópia criada – ajuste o número e salve.');}
+/* ===== infográfico do procedimento (imagem anexada) ===== */
+const podeInfo=()=>pode('proc','editar')||pode('proc','revisar');
+function infoModal(id){
+  const d=DB.docs.find(x=>x.id===id);if(!d)return;const ed=podeInfo();
+  openModal(`<div class="infoBox"><h3>🖼️ Infográfico – ${esc(d.numero)} ${esc(String(d.titulo).replace(/\n/g,' '))}</h3>
+  ${d.infografico?`<img src="${d.infografico}" class="infoImg" alt="Infográfico ${esc(d.numero)}" onclick="infoAbrir('${id}')" title="Clique para abrir em tamanho real">`
+    :'<p class="muted">Este procedimento ainda não tem infográfico.</p>'}
+  ${ed?`<label>${d.infografico?'Trocar':'Enviar'} imagem (JPG ou PNG)</label><input type="file" accept="image/*" id="infoIn">`:''}
+  <div class="foot">
+    ${d.infografico?`<button class="btn sec" onclick="infoAbrir('${id}')">Abrir em tamanho real</button><button class="btn sec" onclick="infoBaixar('${id}')">⬇️ Baixar</button>`:''}
+    ${ed&&d.infografico?`<button class="btn sec" onclick="infoRemover('${id}')">🗑 Remover</button>`:''}
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+    ${ed?`<button class="btn" onclick="infoSalvar('${id}')">Salvar imagem</button>`:''}</div></div>`);
+}
+// reduz a imagem até caber no banco de dados (~650 KB)
+function reduzInfo(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  for(const max of [2000,1700,1400,1200,1000])for(const q of [.85,.75,.65]){
+    const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const u=c.toDataURL('image/jpeg',q);if(u.length<650000)return cb(u);}
+  cb(null);};im.onerror=()=>cb(null);im.src=r.result;};r.readAsDataURL(f);}
+function infoSalvar(id){
+  const f=infoIn.files[0];if(!f)return toast('Escolha uma imagem.');
+  reduzInfo(f,u=>{if(!u)return toast('Não foi possível usar esta imagem.');
+    const d=DB.docs.find(x=>x.id===id);if(!d)return;d.infografico=u;d.infoEm=new Date().toISOString();d.infoPor=U.nome;
+    persist();lista();infoModal(id);toast('Infográfico salvo.');});
+}
+function infoRemover(id){const d=DB.docs.find(x=>x.id===id);if(!d||!confirm('Remover o infográfico de '+d.numero+'?'))return;
+  delete d.infografico;delete d.infoEm;delete d.infoPor;persist();lista();closeModal();toast('Infográfico removido.');}
+async function infoBlob(id){const d=DB.docs.find(x=>x.id===id);return d&&d.infografico?await (await fetch(d.infografico)).blob():null;}
+async function infoAbrir(id){const b=await infoBlob(id);if(!b)return;const w=window.open(URL.createObjectURL(b),'_blank');if(!w)toast('Permita pop-ups para abrir a imagem.');}
+async function infoBaixar(id){const b=await infoBlob(id);if(!b)return;const d=DB.docs.find(x=>x.id===id);
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${d.numero} Rev.${rev3(d.rev)} - Infografico.jpg`;document.body.appendChild(a);a.click();a.remove();}
 function excluir(id){const d=DB.docs.find(x=>x.id===id);const n=DB.forms.filter(f=>f.procId===id).length;
   if(!confirm('Excluir definitivamente o procedimento '+d.numero+'?'+(n?`\n\n${n} formulário(s) vinculado(s) ficarão sem procedimento.`:'')))return;
   DB.docs=DB.docs.filter(x=>x.id!==id);DB.forms.forEach(f=>{if(f.procId===id)f.procId='';});persist();lista();}
@@ -1112,7 +1149,7 @@ function reduzImg(f,max,cb){const r=new FileReader();r.onload=()=>{const im=new 
 let PAGED=null;
 function pagedCode(){if(PAGED===null){try{const b=atob(document.getElementById('pagedSrc').textContent.trim());PAGED=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));}catch(e){PAGED='';}}return PAGED;}
 const cssStr=s=>String(s||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,' ');
-function janelaImpressao(titulo,cssExtra,corpo){
+function janelaImpressao(titulo,cssExtra,corpo,ajusta,prepara){
   const w=window.open('','_blank');if(!w)return toast('Permita pop-ups para gerar o PDF.');
   const css=document.getElementById('docCss').textContent+cssExtra+`
   html,body{margin:0;background:#fff}
@@ -1122,8 +1159,21 @@ function janelaImpressao(titulo,cssExtra,corpo){
   w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${css}</style></head><body>${corpo}</body></html>`);
   w.document.close();
   const code=pagedCode();
-  if(code){w.PagedConfig={auto:true,after:()=>setTimeout(()=>w.print(),600)};const s=w.document.createElement('script');s.text=code;w.document.head.appendChild(s);}
+  if(code){w.PagedConfig={auto:true,before:()=>{try{if(prepara)prepara(w.document);}catch(e){}},after:()=>{try{if(ajusta)ajusta(w.document);}catch(e){}setTimeout(()=>w.print(),600);}};const s=w.document.createElement('script');s.text=code;w.document.head.appendChild(s);}
   else{const s=w.document.createElement('style');s.textContent='.doc .miolo{border:1px solid #000;border-top:none}';w.document.head.appendChild(s);setTimeout(()=>w.print(),400);}
+}
+// tabela inteira na mesma página; só a que não cabe numa página inteira pode ser dividida
+function marcaTabelasLongas(doc){
+  const c=doc.querySelector('.doc .corpo');if(!c)return;const w0=c.style.width;c.style.width='160mm';
+  const max=doc.createElement('div');max.style.height='200mm';doc.body.appendChild(max);const lim=max.offsetHeight;max.remove();
+  c.querySelectorAll('table').forEach(t=>t.classList.toggle('longa',t.offsetHeight>lim));c.style.width=w0;
+}
+// histórico de revisões sempre encostado na parte de baixo da última página
+function histNoRodape(doc){
+  const h=[...doc.querySelectorAll('.hist')].pop();if(!h)return;
+  const area=h.closest('.pagedjs_page_content');if(!area)return;
+  const gap=Math.floor(area.getBoundingClientRect().bottom-h.getBoundingClientRect().bottom)-2;
+  if(gap>0)h.style.marginTop=gap+'px';
 }
 function imprimir(d){
   if(!pode('proc','imprimir'))return;
@@ -1141,7 +1191,9 @@ function imprimir(d){
   .doc .quebra{break-before:page}
   .doc .corpo h2,.doc .corpo h3{break-after:avoid}
   .doc .corpo tr,.doc .corpo img{break-inside:avoid}
-  .doc .hist{break-inside:avoid;padding-top:4mm}`,docHTML(d,false));
+  .doc .corpo table,.doc .corpo thead,.doc .corpo tbody{break-inside:avoid}
+  .doc .corpo table.longa,.doc .corpo table.longa thead,.doc .corpo table.longa tbody{break-inside:auto}
+  .doc .hist{break-inside:avoid;padding-top:4mm}`,docHTML(d,false),histNoRodape,marcaTabelasLongas);
 }
 function imprimirForm(f){
   if(!pode('form','imprimir'))return;
