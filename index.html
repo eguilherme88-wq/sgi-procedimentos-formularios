@@ -58,7 +58,10 @@ input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);bo
 .uchip b{font-size:13px}
 .uchip span{opacity:.8}
 #side{position:fixed;top:56px;bottom:0;left:0;width:240px;background:var(--side);transition:width .2s;z-index:35}
-#side nav{height:100%;overflow-y:auto;overflow-x:hidden;padding:8px 0 30px}
+#side nav{height:calc(100% - 34px);overflow-y:auto;overflow-x:hidden;padding:8px 0 30px}
+#versao{position:absolute;left:0;right:0;bottom:0;height:34px;line-height:34px;padding:0 20px;font-size:11px;color:#7fa892;white-space:nowrap;overflow:hidden;border-top:1px solid rgba(255,255,255,.1)}
+body.mini #versao{padding:0;text-align:center;font-size:10px}
+body.mini #versao .vd{display:none}
 #side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#7fa892;padding:16px 20px 6px;white-space:nowrap}
 #side a{display:flex;align-items:center;gap:12px;padding:10px 20px;color:var(--sidetxt);text-decoration:none;white-space:nowrap;cursor:pointer;border-left:3px solid transparent}
 #side a:hover{background:rgba(255,255,255,.06)}
@@ -70,13 +73,13 @@ input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);bo
 body.mini #side{width:64px}
 body.mini #side .lbl,body.mini #side a .bdg{display:none}
 body.mini #side .grp{font-size:0;padding:8px 0;margin:0 14px;border-top:1px solid rgba(255,255,255,.12)}
-main{margin-left:240px;padding-top:56px;transition:margin .2s;min-height:100vh}
+main{margin-left:240px;padding-top:56px;transition:margin .2s;min-height:100vh;position:relative;padding-bottom:56px}
 body.mini main{margin-left:64px}
 @media(max-width:820px){
   main,body.mini main{margin-left:0}
   #side{box-shadow:4px 0 20px rgba(0,0,0,.35)}
   body.mini #side{width:0}
-  body.mini #side nav{visibility:hidden}
+  body.mini #side nav,body.mini #versao{visibility:hidden}
   .top .t,.uchip span{display:none}
   .top h1 .tt{display:none}
 }
@@ -156,7 +159,7 @@ table.lst{width:100%;border-collapse:collapse}
 .modal legend{font-weight:600;font-size:13px;padding:0 6px}
 .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
 .copy{text-align:center;font-size:11px;color:var(--mut);margin-top:18px;line-height:1.5}
-.rodape{text-align:center;font-size:12px;color:var(--mut);padding:18px 16px 24px}
+.rodape{text-align:center;font-size:12px;color:var(--mut);padding:18px 16px 20px;position:absolute;left:0;right:0;bottom:0}
 #toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:420px}
 #toast.show{opacity:1}
 .logoprev{max-height:60px;max-width:220px;border:1px dashed var(--bd);padding:4px;display:block;margin:6px 0;background:#fff}
@@ -274,6 +277,7 @@ table.lst{width:100%;border-collapse:collapse}
 
 <aside id="side">
   <nav id="menu"></nav>
+  <div id="versao" title="Versão do sistema"></div>
   <button id="sideTog" onclick="toggleSide()" title="Recolher / expandir menu">‹</button>
 </aside>
 
@@ -578,6 +582,9 @@ function trocaTema(){UI.tema=document.documentElement.dataset.theme==='dark'?'li
 function telaCheia(){const d=document,el=d.documentElement;
   if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}}
 document.addEventListener('fullscreenchange',()=>btFull.textContent=document.fullscreenElement?'🗗':'⛶');
+/* versão do sistema (mostrada no pé do menu) – atualizar a cada publicação */
+const VERSAO='1.5.0',VERSAO_DATA='18/12/2026';
+document.getElementById('versao').innerHTML=`v${VERSAO}<span class="vd"> · ${VERSAO_DATA}</span>`;
 let promptInst=null;
 /* O botão "Instalar app" some quando o app já está instalado:
    - aberto pela janela do app (modo standalone, inclusive iPhone/iPad);
@@ -587,9 +594,10 @@ let jaInstalado=false;try{jaInstalado=localStorage.getItem('sgi_app_instalado')=
 const marcaInstalado=v=>{jaInstalado=v;try{v?localStorage.setItem('sgi_app_instalado','1'):localStorage.removeItem('sgi_app_instalado');}catch(e){}checaInstalado();};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;marcaInstalado(false);});
 window.addEventListener('appinstalled',()=>{promptInst=null;marcaInstalado(true);toast('Aplicativo instalado!');});
-function instalado(){return jaInstalado||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+const MODOS_APP=['standalone','window-controls-overlay','minimal-ui'].map(m=>matchMedia(`(display-mode: ${m})`));
+function instalado(){return jaInstalado||MODOS_APP.some(q=>q.matches)||navigator.standalone===true;}
 function checaInstalado(){btInst.classList.toggle('hidden',instalado());}
-matchMedia('(display-mode: standalone)').addEventListener&&matchMedia('(display-mode: standalone)').addEventListener('change',checaInstalado);
+MODOS_APP.forEach(q=>q.addEventListener&&q.addEventListener('change',checaInstalado));
 if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(l=>{if(l&&l.length)marcaInstalado(true);}).catch(()=>{});
 async function instalar(){
   if(promptInst){promptInst.prompt();const r=await promptInst.userChoice;promptInst=null;if(r.outcome==='accepted')toast('Instalando...');return;}
